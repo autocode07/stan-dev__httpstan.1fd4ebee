@@ -75,14 +75,6 @@ class Data(marshmallow.Schema):
                 return False
             return all(isinstance(val, numbers.Number) or is_nested_list_of_numbers(val) for val in value)
 
-        for key, value in data.items():
-            if isinstance(value, numbers.Number):
-                continue  # scalar value
-            elif not is_nested_list_of_numbers(value):
-                raise marshmallow.ValidationError(
-                    f"Values associated with `{key}` must be (nested) sequences of numbers."
-                )
-
 
 class CreateFitRequest(marshmallow.Schema):
     """Schema for request to start sampling.
