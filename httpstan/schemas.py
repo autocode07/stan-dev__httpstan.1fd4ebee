@@ -68,20 +68,21 @@ class Data(marshmallow.Schema):
         Keys should be strings, values must be numbers or (nested) lists of numbers.
 
         """
-        assert not many and not partial, "Use of `many` and `partial` with schema unsupported."
-
-        def is_nested_list_of_numbers(value: typing.Any) -> bool:
-            if not isinstance(value, list):
-                return False
-            return all(isinstance(val, numbers.Number) or is_nested_list_of_numbers(val) for val in value)
-
-        for key, value in data.items():
+        def is_valid_stan_value(value):
+            """Recursively check if a value is valid for Stan (number or nested list of numbers)."""
             if isinstance(value, numbers.Number):
-                continue  # scalar value
-            elif not is_nested_list_of_numbers(value):
-                raise marshmallow.ValidationError(
-                    f"Values associated with `{key}` must be (nested) sequences of numbers."
-                )
+                return True
+            elif isinstance(value, (list, tuple)):
+                return all(is_valid_stan_value(item) for item in value)
+            else:
+                return False
+    
+        for key, value in data.items():
+            if not isinstance(key, str):
+                raise marshmallow.ValidationError(f"Key '{key}' must be a string.", key)
+        
+            if not is_valid_stan_value(value):
+                raise marshmallow.ValidationError(f"Value for key '{key}' must be a number or (nested) list of numbers.", key)
 
 
 class CreateFitRequest(marshmallow.Schema):
