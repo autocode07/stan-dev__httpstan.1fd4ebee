@@ -25,8 +25,6 @@ class Operation(marshmallow.Schema):
         assert not many and not partial, "Use of `many` and `partial` with schema unsupported."
         if data["done"] and data.get("result") is None:
             raise marshmallow.ValidationError("If `done` then `result` must be set.", "result")
-        if not data["done"] and data.get("result"):
-            raise marshmallow.ValidationError("If not `done` then `result` must be empty.", "result")
 
 
 class Status(marshmallow.Schema):
